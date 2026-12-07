@@ -37,6 +37,7 @@ img { max-width: 100%; display: block; }
 @keyframes scroll { to { transform: translateX(-50%); } }
 /* section-break tickers: lime band runs the other way so the two don't read as copies of the header */
 .marquee.lime { background: var(--lime); color: var(--violet); }
+.intro > .marquee { background: var(--lime); color: var(--violet); } /* header ticker: lime band, as on the X banner */
 .marquee.lime span { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
   .marquee span { animation: none; }
@@ -44,33 +45,66 @@ img { max-width: 100%; display: block; }
 
 .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
 
-/* lime hero with crosshair corners */
-.hero {
-  position: relative;
-  background: var(--lime);
-  color: var(--ink);
-  padding: clamp(24px, 16vh - 72px, 72px) 16px clamp(32px, 21vh - 93px, 96px); /* shrinks on short screens so each section still fits */
-  text-align: center;
+/* Home, Work and Writing (body.pieta): the X banner look. The duotone Pietà, cut out of its wall
+   (hero/pieta-statue.webp, 2000x2085, from ~/Projects/occupy-banner make.sh), stands vivid on the right of a calm
+   dark-violet wall; all text sits in one column on the left, on the wall, so none of it needs a backdrop. The statue
+   stands at the same place at the top of every page and scrolls with it. The wall darkens to black
+   by the footer. Dot screen and grain over all. Phones: the column takes the width and the statue dims behind it. */
+body.pieta {
+  position: relative; background: none;
+  --gut: clamp(18px, 4vw, 64px);   /* left margin of the text column */
+  --col: max(42vw, 520px);         /* text column width */
+  --pieta-w: min(56vw, 1150px);    /* statue width */
 }
-.hero h1 {
-  font: clamp(16px, 3.4vw, 30px)/1.7 var(--pixel);
-  margin: 0;
+body.pieta::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url(hero/grain.png),
+    radial-gradient(circle, rgb(255 255 255 / .16) 1.1px, transparent 1.6px) 0 0 / 6px 6px,
+    url(hero/pieta-statue.webp) right 24px / var(--pieta-w) auto no-repeat,
+    radial-gradient(70vw 60vh at 20% 0, rgb(62 1 254 / .35), transparent), /* soft light from above, like the banner's light shaft */
+    linear-gradient(#14004a, #0e0033 600px, var(--ink) calc(100% - 400px));
+  background-blend-mode: overlay, screen, normal, normal, normal;
 }
-.plus {
-  position: absolute;
-  font: 28px/1 var(--body);
-  font-weight: 300;
+body.pieta .tmux { background: rgb(5 5 5 / .55); backdrop-filter: blur(8px); } /* the page shows through the bar */
+/* the text column */
+body.pieta :is(.intro-row, main section > :not(.marquee)), body.pieta > div.wrap { max-width: var(--col); margin-left: var(--gut); margin-right: 0; padding-inline: 0; }
+body.pieta .masthead .bust { margin-left: 0; }
+body.pieta .masthead > div:last-child { padding-right: 0; }
+body.pieta .spots { grid-template-columns: 1fr; padding-inline: 0; }
+body.pieta .spots .feature { padding: 28px 0 4px 24px; }
+body.pieta .spots .spot.right .feature { padding-left: 0; } /* no preview beside it: align with the column */
+body.pieta .spots .preview { align-self: start; margin-top: 28px; } /* picture top on the tag's top */
+body.pieta main .label span:first-child, body.pieta main #writing :is(.posts li, .more) { padding-left: 0; } /* flush with the column edge */
+body.pieta .projects { padding: 24px 0 0; }
+body.pieta .projects .spot { width: auto; margin-left: 0; grid-template-columns: min(40%, 220px) 1fr; align-items: start; }
+body.pieta .projects .preview { margin-top: 4px; } /* picture top on the tag's top */
+body.pieta .spot .preview::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); pointer-events: none; } /* every picture in the same hairline frame */
+/* Work and Writing: the page's ticker runs across the very top, as Home's does; the site nav sits under it */
+body.pieta:has(main) { padding-top: 23px; }
+body.pieta main > .marquee, body.pieta main section > .marquee { position: absolute; top: 0; left: 0; right: 0; }
+/* posts and projects: the article centred, the statue centred behind it and dimmed so the text reads */
+body.pieta:has(main > article) { --read: 680px; --pieta-w: max(160vw, 1600px); } /* statue far larger than the page: a texture behind the text, not a figure beside it */
+body.pieta:has(article.project) { --read: 880px; }
+body.pieta:has(main > article)::before { background-position: 0 0, 0 0, center 24px, 0 0, 0 0; }
+/* dimmed most behind the text, fading out over 160px either side (no hard edge); the statue shows at the margins */
+body.pieta:has(main > article)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgb(5 5 5 / .5) calc(50% - var(--read) / 2 - 160px), rgb(5 5 5 / .88) calc(50% - var(--read) / 2),
+    rgb(5 5 5 / .88) calc(50% + var(--read) / 2), rgb(5 5 5 / .5) calc(50% + var(--read) / 2 + 160px)); }
+body.pieta main > article, body.pieta:has(main > article) > div.wrap { max-width: min(var(--read), 100% - 2 * var(--gut)); margin-inline: auto; }
+body.pieta main > article { margin-block: 40px 80px; }
+body.pieta .projects .feature { padding: 4px 0 4px 24px; }
+body.pieta main #writing :is(.posts, .more) { margin-left: var(--gut); background: none; }
+@media (max-width: 900px) {
+  body.pieta { --col: calc(100vw - 2 * var(--gut)); --pieta-w: 100vw; }
+  body.pieta::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgb(5 5 5 / .6); } /* statue behind the text: dimmed */
 }
-.plus.tl { top: 12px; left: 18px; }
-.plus.tr { top: 12px; right: 18px; }
-.plus.bl { bottom: 12px; left: 18px; }
-.plus.br { bottom: 12px; right: 18px; }
+/* statue credit: under the ticker, at the page's top right, over the statue */
+.credit { position: absolute; right: 0; top: 23px; background: #12003f; color: var(--lime); font: 500 11px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; }
 
 .id { display: flex; gap: 24px; align-items: flex-end; margin-top: -72px; position: relative; }
 .bust {
   width: 144px; height: 144px; flex: none;
   border-radius: 50%;
-  border: 4px solid var(--ink);
   background: var(--violet);
   overflow: hidden;
 }
@@ -79,7 +113,6 @@ img { max-width: 100%; display: block; }
 
 .bio { margin: 24px 0 8px; font-size: 20px; }
 .bio strong { color: var(--lime); font-weight: 500; }
-.meta { color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0; list-style: none; }
 
 section { margin: 64px 0 0; }
 .label {
@@ -89,7 +122,7 @@ section { margin: 64px 0 0; }
   padding-bottom: 12px;
   margin: 0 0 24px;
 }
-/* home: full width on the footer's 4-column lines; each section sits on a different span of them */
+/* Work and Writing pages: full width on the footer's 4-column lines; each sits on a different span of them */
 main.wrap { max-width: none; padding: 0; }
 main section { margin-top: 0; }
 main section + section .label { border-top: 0; }
@@ -105,18 +138,18 @@ main #writing .posts li > a { font-size: 22px; line-height: 1.3; font-weight: 50
 main #writing .pinned { justify-self: start; margin: 0; }
 main #writing .excerpt { grid-column: 2 / 4; margin: 0; max-width: 72ch; color: var(--muted); font-size: 15px; line-height: 1.5; }
 main #writing .more { margin-top: 0; padding: 18px 18px clamp(24px, 7vh, 64px); }
-/* desktop: each section fills the screen and scrolling snaps between them; phone scrolls freely (stacked cards are taller than a screen) */
+/* desktop: the home intro fills the screen */
 @media (min-width: 721px) and (min-height: 560px) {
-  html:has(.intro) { scroll-snap-type: y mandatory; } /* home only: inner pages have just the footer as a snap point */
-  .intro, main section { min-height: 100svh; scroll-snap-align: start; display: flex; flex-direction: column; }
-  .tmux { display: flex; margin-top: auto; position: sticky; bottom: 0; z-index: 2; background: var(--ink); /* visible on arrival even when a section runs past the screen */ font: 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; color: var(--muted); }
-  .tmux a { padding: 9px 14px; color: var(--muted); text-decoration: none; }
-  .tmux a:hover { color: var(--lime); }
-  .tmux a.on { background: var(--violet); color: var(--lime); }
-  .tmux span { margin-left: auto; padding: 9px 18px; color: #4a4a46; }
-  main #writing .more { flex: 1; }
-  .foot { scroll-snap-align: end; }
+  .intro { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: 31px; } /* clear of the bar */
 }
+/* site bar, pinned to the bottom of every page: home / work / writing, the current page marked */
+body { padding-bottom: 31px; } /* the footer ends clear of the bar */
+.tmux { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; background: var(--ink); font: 12px/1 ui-monospace, "DejaVu Sans Mono", monospace; color: var(--muted); }
+.tmux a { padding: 9px 14px; color: var(--muted); text-decoration: none; }
+.tmux a:hover { color: var(--lime); }
+.tmux a.on { background: var(--violet); color: var(--lime); }
+.tmux a.on::after { content: "*"; }
+.tmux span { margin-left: auto; padding: 9px 18px; color: #4a4a46; }
 /* intro: masthead on the left half, the pinned post on the right, split on the footer's middle line */
 .intro-row { display: block; }
 .intro-row .masthead { align-items: center; }
@@ -148,20 +181,19 @@ main #writing .more { margin-top: 0; padding: 18px 18px clamp(24px, 7vh, 64px); 
 .feature h3 { font: 500 clamp(24px, 2.4vw, 32px)/1.2 var(--body); margin: 6px 0 14px; }
 .feature h3 a { color: var(--paper); text-decoration: none; }
 .feature h3 a:hover { color: var(--lime); }
-.feature .go { display: flex; gap: 28px; margin: 0; }
+.feature .go { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+.feature .read { white-space: nowrap; }
 .feature p { margin: 0 0 18px; max-width: 60ch; color: var(--muted); font-size: 16px; }
 .feature .read { text-decoration: none; font: 500 13px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); }
 .feature .read::before { content: "[\2192]"; margin-right: 10px; color: var(--muted); }
-/* quiet terminal flourishes for the empty space: dot matrix, shell prompts, tmux bar, crosshair */
+/* quiet terminal flourishes for the empty space: dot matrix, shell prompts, tmux bar */
 body { background-image: radial-gradient(#161616 1px, transparent 1.5px); background-size: 24px 24px; }
 .posts, .more { background: var(--ink); }
 .prompt { font: 12px/1.6 ui-monospace, "DejaVu Sans Mono", monospace; color: #4a4a46; margin: 0; padding: 18px; }
-#writing > .prompt { width: 25%; height: 56px; margin-bottom: -56px; box-sizing: border-box; } /* sits in the empty left column, beside the first post */
+main .label .prompt { margin-left: auto; padding-right: 0; color: var(--muted); } /* the command, at the right end of the label row */
 .cur { display: inline-block; width: .6em; height: 1.1em; vertical-align: text-bottom; background: var(--lime); opacity: .6; animation: blink 1.2s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.tmux { display: none; } /* shown on desktop by the media query at the end of the file */
 .intro { position: relative; }
-.cross { position: absolute; left: 50%; bottom: 31px; transform: translate(-50%, 50%); font: 300 22px/1 var(--body); color: var(--muted); display: none; }
 @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
 /* masthead instead of a profile header: bust beside the name, no overlap with the hero */
 .masthead { display: flex; }
@@ -170,9 +202,6 @@ body { background-image: radial-gradient(#161616 1px, transparent 1.5px); backgr
 .masthead > div:last-child { padding: clamp(16px, 3.5vh, 32px) 32px; align-self: center; max-width: 720px; }
 .masthead h2 { font: clamp(24px, 4vw, 40px)/1.2 var(--pixel); color: var(--lime); margin: 0; }
 .masthead .bio { margin: 20px 0 8px; }
-.masthead .meta { margin: 0; }
-.masthead .meta a { color: inherit; text-decoration: none; }
-.masthead .meta a:hover { color: var(--lime); }
 .more { margin: 16px 0 0; font: 500 13px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase; }
 .more a { text-decoration: none; }
 .more a::before { content: "[\2192]"; margin-right: 10px; color: var(--muted); }
@@ -216,48 +245,41 @@ a.card:hover { border-color: var(--lime); transform: translateY(-2px); }
 }
 .links a:hover { background: var(--lime); color: var(--ink); }
 
-footer { color: var(--muted); font-size: 14px; padding: 32px 0 48px; border-top: 1px solid var(--line); }
 
 
-/* home footer: a grid of hairline boxes, after the Marathon site footer */
+/* footer, on every page: a grid of hairline boxes after the Marathon site footer (numbered label tab, small
+   spaced capitals, violet stripes), full width. Row 1: Elsewhere label, social links, site links, quote;
+   row 2: the name, the legal line, stripes. Text starts on the text column's edge (--gut on Home, Work, Writing). */
 .foot {
   display: grid; grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--line);
-  font: 500 13px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase;
+  margin: 96px 0 0; border-top: 1px solid var(--line);
+  font: 500 13px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
-.foot .cell { margin: 0; padding: 18px; border: 0 solid var(--line); min-height: 64px; }
-.foot .quote { grid-column: 3; border-width: 0 1px 1px; color: var(--lime); min-height: 160px; }
-.foot .quote cite { display: block; margin-top: 12px; font-style: normal; color: var(--muted); }
-.foot .e1 { grid-column: 1 / 3; }
-.foot .e2 { border-bottom-width: 1px; }
-.foot .label { grid-column: 1; display: flex; padding: 0; align-self: start; border-width: 1px 1px 1px 0; min-height: 0; color: var(--lime); }
+.foot .cell { margin: 0; padding: 18px; border: 0 solid var(--line); border-width: 0 1px 1px 0; }
+.foot :is(.quote, .stripes) { border-right-width: 0; }
+.foot .label { display: flex; align-items: flex-start; padding: 0; color: var(--lime); }
 .foot .label span { padding: 14px 18px; }
-.foot .label span:first-child { border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.foot .list { grid-column: 2; list-style: none; border-width: 0 0 0 1px; }
-.foot .list li { margin: 4px 0; }
+.foot .label span:first-child { padding-left: var(--gut, 18px); border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.foot .list { list-style: none; }
+.foot .list li { margin: 0 0 6px; }
 .foot .list a { text-decoration: none; }
 .foot .list a::before { content: "[\2197]"; margin-right: 10px; color: var(--muted); }
-.foot .list a:hover { color: var(--muted); }
-.foot .site { grid-column: 4; border-width: 0 0 1px 1px; }
+.foot .list a:hover { color: var(--paper); }
 .foot .site a { color: var(--muted); }
 .foot .site a::before { content: "[\2192]"; }
 .foot .site a:hover { color: var(--lime); }
-.foot .stripes { grid-column: 3; justify-self: end; width: 45%; padding: 0;
-  background: repeating-linear-gradient(-45deg, var(--violet) 0 18px, transparent 18px 36px); }
-.foot .mark { grid-column: 1 / 3; align-self: end; border-top-width: 1px; font: clamp(28px, 5vw, 56px)/1 var(--pixel); color: var(--lime); text-transform: none; letter-spacing: 0; padding: 48px 18px; }
+.foot .quote { color: var(--lime); }
+.foot .quote cite { display: block; margin-top: 12px; font-style: normal; color: var(--muted); }
+.foot .mark { grid-column: 1 / 3; padding: 40px 18px 40px var(--gut, 18px); font: clamp(28px, 5vw, 56px)/1 var(--pixel); color: var(--lime); text-transform: none; letter-spacing: 0; }
 .foot .mark a { color: inherit; text-decoration: none; }
-.foot .legal { grid-column: 3 / 5; align-self: stretch; display: flex; align-items: end; border-width: 1px 0 0 1px; color: var(--muted); font-size: 11px; }
+.foot .legal { display: flex; align-items: flex-end; font-size: 11px; }
+.foot .stripes { padding: 0; background: repeating-linear-gradient(-45deg, var(--violet) 0 18px, transparent 18px 36px); }
 @media (max-width: 720px) {
   .foot { grid-template-columns: 1fr 1fr; }
-  .foot .e1, .foot .e2 { display: none; }
-  .foot .quote { grid-column: 1 / -1; border-width: 0 0 1px; min-height: 0; }
-  .foot .label { grid-column: 1 / -1; border-width: 0 0 1px; }
-  .foot .list { grid-column: 1; border-width: 0; }
-  .foot .site { grid-column: 2; border-width: 0 0 0 1px; }
-  .foot .stripes { grid-column: 1 / -1; width: 100%; height: 36px; min-height: 0; order: 1; }
-  .foot .mark { order: 2; }
-  .foot .legal { order: 3; }
-  .foot .mark, .foot .legal { grid-column: 1 / -1; border-width: 1px 0 0; }
+  .foot .cell { border-right-width: 0; }
+  .foot :is(.label, .quote, .mark) { grid-column: 1 / -1; }
+  .foot :is(.list:not(.site), .legal) { border-right-width: 1px; }
+  .foot .stripes { min-height: 48px; }
 }
 
 /* blog pages */
@@ -274,7 +296,7 @@ article code { font-size: .9em; }
 article img, article video { max-width: 100%; height: auto; display: block; }
 article video { width: 100%; background: #000; margin: 0 0 32px; }
 article.project { max-width: 880px; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 32px 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 32px 0; }
 .gallery img { width: 100%; border: 1px solid var(--line); }
 .substack { font-size: 15px; color: var(--muted); border: 1px solid var(--line); padding: 10px 14px; margin: 24px 0; }
 /* Substack's own embeds (subscribe widgets, buttons) don't work off-site */
@@ -297,8 +319,8 @@ article figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
   main #writing .posts li { grid-template-columns: auto 1fr; }
   main #writing .posts time { grid-row: auto; grid-column: 1 / -1; }
   main #writing .excerpt { grid-column: 1 / -1; }
-  #writing > .prompt { display: none; }
   .pinned { margin-left: 0; }
+  .tmux span { display: none; } /* room for the three tabs */
 }
 
 /* Bible ASCII live embed */
@@ -324,10 +346,8 @@ article figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
 .cta { display: inline-block; padding: 12px 16px; border: 1px solid var(--lime); text-decoration: none; font: 10px/1 var(--pixel); }
 .cta:hover { background: var(--lime); color: var(--ink); }
 .pinned { font: 8px/1 var(--pixel); background: var(--violet); color: var(--lime); padding: 6px 8px; margin-left: 8px; vertical-align: middle; }
-/* after the base flourish rules so it wins: tmux bar and crosshair only when sections snap */
+/* after the base flourish rules so it wins */
 @media (min-width: 721px) and (min-height: 560px) {
-  .tmux { display: flex; }
-  .cross { display: block; }
   .intro-row { flex: 1; display: flex; flex-direction: column; }
   .spots { margin-block: auto; padding-inline: max(0px, 8vw - 80px); } /* hero centred in the space under the masthead, inset from the edges */
 }

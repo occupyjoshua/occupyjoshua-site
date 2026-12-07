@@ -6,10 +6,15 @@ Personal site: portfolio hub + blog. Look taken from the @occupyjoshua X profile
 `npm run build` regenerates everything below; `npm run serve` builds and serves at http://localhost:8080.
 The build stamps `assets/style.css` and `assets/previews.js` links with `?v=<content hash>`, so changes show without a hard reload.
 
-- `index.html` — home page, hand-edited, except the blocks between
-  `<!-- work:start/end -->` and `<!-- posts:start/end -->`, which the build writes.
+- Three pages, with a site bar (`0:home 1:work 2:writing`) pinned to the bottom of every page:
+  - `index.html` — Home: headline, masthead, featured project and pinned post, footer. Hand-edited, except
+    the blocks between `<!-- spot:start/end -->` (featured project, `FEATURED` in `build.js`) and
+    `<!-- pinned:start/end -->` (first pinned post), which the build writes. Its footer (a Marathon-style hairline grid: Elsewhere and site links, quote, name, legal line) is copied onto every
+    other page, and its site bar is a hand-kept copy of the one `build.js` writes.
+  - `projects/index.html` — Work: one row per project. Generated.
+  - `blog/index.html` — Writing: every post with an excerpt. Generated.
 - `work/*.md` — one per project. Frontmatter: `title`, `summary`, `poster`, `loop` (files in
-  `assets/media/`), optional `tag`, `order`. Body becomes `projects/<slug>.html`.
+  `assets/media/`), optional `tag`, `order`. Body becomes `projects/<slug>.html`; the card goes on the Work page.
   Card loops play on hover (mouse) or while in view (touch); off with reduced motion (`assets/previews.js`).
   Optional `live:` (space-separated page URLs) makes the card load one at random, running, instead of
   the loop; the Bible ASCII card uses it to show a live book with its HUD hidden.
@@ -29,14 +34,17 @@ The build stamps `assets/style.css` and `assets/previews.js` links with `?v=<con
   Droplet `~/Projects/droplet/build/trailer/droplet_trailer_16x9.mp4`;
   Contrition `~/Projects/Contrition/docs/review/art_woodcut960s_*` (woodcut trial, 2026-11-10);
   Bible ASCII `bible/<book>/poster.jpg` (thumbs + card loop).
+- Home, Work and Writing (`body.pieta`): the X banner look. The duotone Pietà, cut out of its wall
+  (`assets/hero/pieta-statue.webp`), stands vivid on the right of a calm dark-violet wall, and all text sits in one
+  column on the left. The statue stands in the same place at the top of every page and scrolls with it; the profile
+  picture is on Home only. On phones the column takes the width
+  and the statue dims behind it. Post and project pages use it too, the article in the column. Wall, dot screen and dimming are CSS; statue and
+  grain (`assets/hero/grain.png`) are copied from `~/Projects/occupy-banner/out/site/`, which that project's
+  `make.sh` writes.
 - `assets/bust.webp` — cropped from `~/Pictures/Occupy Profile Picture.png`.
 
-Hosting (ready, not live): GitHub Pages serves the repo root as-is at joshua.occupy.network (`CNAME`).
-Run `npm run build` and commit the generated `projects/`, `blog/`, `index.html` — Pages does no build step.
-Free Pages needs a public repo, so `bible/` text and the project media go public. To go live:
-
-1. `gh repo create occupyjoshua/occupyjoshua-site --public --source . --push`
-2. `gh api -X POST repos/occupyjoshua/occupyjoshua-site/pages -f 'source[branch]=main' -f 'source[path]=/'`
-3. DNS at the occupy.network registrar: `CNAME  joshua  occupyjoshua.github.io` (Workspace mail records untouched).
-4. Once the cert is issued: `gh api -X PUT repos/occupyjoshua/occupyjoshua-site/pages -f cname=joshua.occupy.network -F https_enforced=true`
-5. Point the X bio link at https://joshua.occupy.network and retire Linktree.
+Hosting: live at https://joshua.occupy.network since 2026-11. GitHub Pages serves the root of `main` in the
+public repo occupyjoshua/occupyjoshua-site as-is (`CNAME`, HTTPS enforced). Pages does no build step: run
+`npm run build`, then commit and push the generated `projects/`, `blog/`, `index.html` with the change.
+The repo is public (free Pages needs that), so `bible/` text and the project media are public too.
+DNS: `CNAME  joshua  occupyjoshua.github.io` at the occupy.network registrar (Workspace mail records untouched).

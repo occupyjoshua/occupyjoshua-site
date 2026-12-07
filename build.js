@@ -1,8 +1,9 @@
 // Builds the static site:
-//   work/*.md    -> projects/<slug>.html + the Work cards on index.html
+//   work/*.md    -> projects/<slug>.html + projects/index.html (the Work page) + the featured card on index.html
 //   posts/*.md   -> blog/<slug>.html
 //   Substack feed -> blog/<slug>.html (full text, linked back to Substack), cached in substack.json
-//   blog/index.html + the latest-posts list on index.html
+//   blog/index.html (the Writing page) + the pinned card on index.html
+// Every page sits on the duotone Pietà (body.pieta), text in one column on the left.
 // work/*.md may set `live:` (space-separated page URLs): the card shows one at random, running, instead of the loop.
 // Markdown files start with frontmatter:  ---\nkey: value\n---
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync } from "node:fs";
@@ -66,7 +67,14 @@ async function substackPosts() {
 
 // inner pages reuse the home footer (hand-edited in index.html), with relative links pointed up one level
 const foot = readFileSync("index.html", "utf8").match(/<footer class="foot">[\s\S]*?<\/footer>/)[0].replace(/(href|src)="(?!https?:|#|\/)/g, '$1="../');
-const page = ({ title, description = "", canonical = "" }, body) => `<!doctype html>
+// site bar on every page (index.html has its own copy): pre = path to the site root, on = current page
+const bar = (pre, on) =>
+  `<nav class="tmux" aria-label="Site">${[[pre || "./", "0:home"], [`${pre}projects/`, "1:work"], [`${pre}blog/`, "2:writing"]]
+    .map(([href, t], i) => `<a href="${href}"${i === on ? ' class="on"' : ""}>${t}</a>`).join("")}<span>joshua@occupy.network</span></nav>`;
+// the ticker that runs across the top of the page
+const ticker = (cls, words) => `<div class="marquee${cls}" aria-hidden="true"><span>${Array(6).fill(words.map((w) => `<b>+ ${esc(w.toUpperCase())}</b>`).join("")).join("")}</span></div>`;
+// nav: false drops the "+ Joshua" link (Work and Writing)
+const page = ({ title, description = "", canonical = "", on, nav = true }, body) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -79,12 +87,15 @@ ${description ? `<meta name="description" content="${esc(description)}">\n` : ""
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css?v=${ver("assets/style.css")}">
 </head>
-<body>
+<body class="pieta">
 <div class="wrap">
-<nav class="top"><a href="../">+ Joshua</a><a href="../"><img src="../assets/bust.webp" alt="Home"></a></nav>
+${nav ? '<nav class="top"><a href="../">+ Joshua</a></nav>\n' : ""}</div>
+<main class="wrap">
 ${body}
-</div>
-${foot}
+</main>
+${body.includes('class="label"') ? foot.replace("(01)", "(02)") : foot /* each page numbers its own boxes: the footer follows the page's (01) */}
+${bar("../", on)}
+<script src="../assets/previews.js?v=${ver("assets/previews.js")}" defer></script>
 </body>
 </html>
 `;
@@ -102,23 +113,30 @@ mkdirSync("projects");
 for (const w of work) {
   writeFileSync(
     `projects/${w.slug}.html`,
-    page({ title: `${w.title} — Joshua`, description: w.summary }, `<article class="project">\n<h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p>\n${w.html}</article>`),
+    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1 }, `${ticker(" lime", ["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p>\n${w.html}</article>`),
   );
 }
-// Work section: one row per project, the same preview + text layout as the intro hero, staggered across the screen
+// Work page: one row per project, the same preview + text layout as the intro hero, staggered across the screen
 const cards = `<div class="projects">\n${work
   .map(
     (w) => `      <div class="spot left">
-        <a class="preview" href="projects/${w.slug}.html" tabindex="-1" aria-hidden="true"${w.live ? ` data-live="${esc(w.live)}"` : ""}><video muted loop playsinline preload="none" poster="assets/media/${w.poster}" src="assets/media/${w.loop}"></video></a>
+        <a class="preview" href="${w.slug}.html" tabindex="-1" aria-hidden="true"${w.live ? ` data-live="${esc(w.live.split(" ").map((u) => "../" + u).join(" "))}"` : ""}><video muted loop playsinline preload="none" poster="../assets/media/${w.poster}" src="../assets/media/${w.loop}"></video></a>
         <div class="feature">
           ${w.tag ? `<div class="chips"><span class="tag">${esc(w.tag)}</span></div>` : ""}
-          <h3><a href="projects/${w.slug}.html">${esc(w.title)}</a></h3>
+          <h3><a href="${w.slug}.html">${esc(w.title)}</a></h3>
           <p>${esc(w.summary)}</p>
-          <p class="go"><a class="read" href="projects/${w.slug}.html">Project page</a></p>
+          <p class="go"><a class="read" href="${w.slug}.html">Project page</a></p>
         </div>
       </div>`,
   )
   .join("\n")}\n    </div>`;
+writeFileSync(
+  "projects/index.html",
+  page(
+    { title: "Work — Joshua", on: 1, nav: false },
+    `<section id="work">\n${ticker(" lime", ["Work", ...work.map((w) => w.title)])}\n<h2 class="label"><span>(01)</span><span>Work</span></h2>\n${cards}\n<p class="prompt idle" aria-hidden="true">~/work $ <span class="cur"></span></p>\n</section>`,
+  ),
+);
 
 // --- writing ---
 const local = readMd("posts", ["title", "date"])
@@ -143,7 +161,7 @@ for (const p of posts) {
       : "";
   writeFileSync(
     `blog/${p.slug}.html`,
-    page({ title: p.title, canonical: p.link || p.x }, `<article>\n<h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p>\n${p.html}\n${viaSubstack}</article>`),
+    page({ title: p.title, canonical: p.link || p.x, on: 2 }, `${ticker("", ["Writing", p.title, "Christ is King"])}\n<article>\n<h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p>\n${p.html}\n${viaSubstack}</article>`),
   );
 }
 
@@ -156,11 +174,16 @@ const list = (items, prefix, withExcerpt = false) =>
   items.length
     ? `<ul class="posts">\n${items.map((p) => `  <li><time datetime="${p.date}">${fmt(p.date)}</time><a href="${prefix}${p.slug}.html">${esc(p.title)}</a>${PINNED.includes(p.slug) ? ' <span class="pinned">Pinned</span>' : ""}${withExcerpt ? `<p class="excerpt">${excerpt(p.html)}</p>` : ""}</li>`).join("\n")}\n</ul>`
     : `<p class="handle">Nothing yet.</p>`;
-writeFileSync("blog/index.html", page({ title: "Writing — Joshua" }, `<article>\n<h1>Writing</h1>\n${list(posts, "")}\n<p class="substack"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</article>`));
+writeFileSync(
+  "blog/index.html",
+  page(
+    { title: "Writing — Joshua", on: 2, nav: false },
+    `<section id="writing">\n${ticker("", ["Writing", "Theology", "AI", "Video games"])}\n<h2 class="label"><span>(01)</span><span>Writing</span><span class="prompt" aria-hidden="true">~/writing $ ls -t</span></h2>\n${list(posts, "", true)}\n<p class="more"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</section>`,
+  ),
+);
 
 let home = readFileSync("index.html", "utf8");
 home = home.replace(/assets\/(style\.css|previews\.js)(\?v=\w+)?"/g, (m, f) => `assets/${f}?v=${ver(`assets/${f}`)}"`);
-home = replaceBlock(home, "work", cards);
 // intro hero, left: the featured project, linking on to Work
 const star = work.find((w) => w.slug === FEATURED);
 home = replaceBlock(home, "spot", star
@@ -170,11 +193,11 @@ home = replaceBlock(home, "spot", star
         <div class="chips"><span class="pinned">Featured</span>${star.tag ? `<span class="tag">${esc(star.tag)}</span>` : ""}</div>
         <h3><a href="projects/${star.slug}.html">${esc(star.title)}</a></h3>
         <p>${esc(star.summary)}</p>
-        <p class="go"><a class="read" href="projects/${star.slug}.html">Project page</a><a class="read" href="#work">All work</a></p>
+        <p class="go"><a class="read" href="projects/${star.slug}.html">Project page</a><a class="read" href="projects/">All work</a></p>
       </div>
     </div>`
   : "");
-// intro hero, right: the first pinned post, linking on to Writing; the home Writing list shows the rest
+// intro hero, right: the first pinned post, linking on to Writing
 const lead = posts.find((p) => PINNED.includes(p.slug));
 home = replaceBlock(home, "pinned", lead
   ? `<div class="spot right">
@@ -182,11 +205,10 @@ home = replaceBlock(home, "pinned", lead
         <div class="chips"><span class="pinned">Pinned</span><time datetime="${lead.date}">${fmt(lead.date)}</time></div>
         <h3><a href="blog/${lead.slug}.html">${esc(lead.title)}</a></h3>
         <p>${excerpt(lead.html, 400)}</p>
-        <p class="go"><a class="read" href="blog/${lead.slug}.html">Read</a>${lead.link ? `<a class="read" href="${esc(lead.link)}">On Substack</a>` : ""}<a class="read" href="#writing">All writing</a></p>
+        <p class="go"><a class="read" href="blog/${lead.slug}.html">Read</a>${lead.link ? `<a class="read" href="${esc(lead.link)}">On Substack</a>` : ""}<a class="read" href="blog/">All writing</a></p>
       </div>
     </div>`
   : "");
-home = replaceBlock(home, "posts", list(posts.filter((p) => p !== lead).slice(0, 7), "blog/", true));
 writeFileSync("index.html", home);
 
 console.log(`built ${work.length} project(s), ${local.length} local + ${substack.length} Substack post(s)`);

@@ -4,7 +4,7 @@ date: 2026-11-15
 x: https://x.com/occupyjoshua/status/2122220012895355164
 ---
 
-![](../assets/media/x-pride.jpg)
+![Pride: the desert mountains in the lime and violet duotone](../assets/media/pride-cover.jpg)
 
 > *"God resisteth the proud, and giveth grace to the humble. Humble yourselves therefore under the mighty hand of God, that he may exalt you in due time: Casting all your care upon him; for he careth for you."* - 1 Peter 5:5-7 (KJV)
 
