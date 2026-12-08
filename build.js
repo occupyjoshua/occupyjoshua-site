@@ -88,6 +88,7 @@ ${description ? `<meta name="description" content="${esc(description)}">\n` : ""
 <link rel="stylesheet" href="../assets/style.css?v=${ver("assets/style.css")}">
 </head>
 <body class="pieta">
+<span class="credit">Pietà — Michelangelo, 1499</span>
 <div class="wrap">
 ${nav ? '<nav class="top"><a href="../">+ Joshua</a></nav>\n' : ""}</div>
 <main class="wrap">
@@ -178,7 +179,7 @@ writeFileSync(
   "blog/index.html",
   page(
     { title: "Writing — Joshua", on: 2, nav: false },
-    `<section id="writing">\n${ticker("", ["Writing", "Theology", "AI", "Video games"])}\n<h2 class="label"><span>(01)</span><span>Writing</span><span class="prompt" aria-hidden="true">~/writing $ ls -t</span></h2>\n${list(posts, "", true)}\n<p class="more"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</section>`,
+    `<section id="writing">\n${ticker("", ["Writing", "Theology", "AI", "Video games"])}\n<h2 class="label"><span>(01)</span><span>Writing</span></h2>\n<p class="prompt" aria-hidden="true">~/writing $ ls -t</p>\n${list(posts, "", true)}\n<p class="more"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</section>`,
   ),
 );
 
