@@ -66,6 +66,8 @@ body.pieta::before {
   background-blend-mode: overlay, screen, normal, normal, normal;
 }
 body.pieta .tmux { background: rgb(5 5 5 / .55); backdrop-filter: blur(8px); } /* the page shows through the bar */
+/* on short pages (Work) and wide screens the statue reaches behind the footer: dim and blur it there, like the bar, so the footer text stays legible */
+body.pieta .foot { background: rgb(5 5 5 / .8); backdrop-filter: blur(6px); }
 /* the text column */
 body.pieta :is(.intro-row, main section > :not(.marquee)), body.pieta > div.wrap { max-width: var(--col); margin-left: var(--gut); margin-right: 0; padding-inline: 0; }
 body.pieta .masthead .bust { margin-left: 0; }
@@ -125,10 +127,9 @@ section { margin: 64px 0 0; }
 /* Work and Writing pages: full width on the footer's 4-column lines; each sits on a different span of them */
 main.wrap { max-width: none; padding: 0; }
 main section { margin-top: 0; }
-main section + section .label { border-top: 0; }
-main .label { display: flex; padding: 0; margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+main .label { display: flex; padding: 0; margin: 0; border: 0; } /* no hairlines round the section label */
 main .label span { padding: 14px 18px; }
-main .label span:first-child { border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+main .label span:first-child { font-variant-numeric: tabular-nums; }
 /* Work: the whole width, one strip of cells */
 /* Writing: columns 2-4, hung off the footer's first column line */
 main #writing .posts, main #writing .more { margin-left: 25%; }
@@ -232,7 +233,7 @@ a.card:hover { border-color: var(--lime); transform: translateY(-2px); }
 .tag { display: inline-block; margin-top: 14px; font: 8px/1 var(--pixel); background: var(--violet); color: var(--lime); padding: 6px 8px; }
 
 .posts { list-style: none; padding: 0; margin: 0; }
-.posts li { display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.posts li { display: flex; gap: 20px; padding: 14px 0; align-items: baseline; }
 .posts time { color: var(--muted); font-size: 14px; flex: none; width: 96px; font-variant-numeric: tabular-nums; }
 .posts a { color: var(--paper); text-decoration: none; }
 .posts a:hover { color: var(--lime); }
