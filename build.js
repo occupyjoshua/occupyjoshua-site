@@ -71,15 +71,16 @@ async function substackPosts() {
 }
 
 // inner pages reuse the home footer (hand-edited in index.html), with relative links pointed up one level
-const foot = readFileSync("index.html", "utf8").match(/<footer class="foot">[\s\S]*?<\/footer>/)[0].replace(/(href|src)="(?!https?:|#|\/)/g, '$1="../');
-// site bar on every page (index.html has its own copy): pre = path to the site root, on = current page
+const foot = readFileSync("index.html", "utf8").match(/<footer class="foot">[\s\S]*?<\/footer>/)[0]
+  .replace(/(href|src)="(?!https?:|#|\/)/g, '$1="../')
+  .replace(/href="\.\.\/\.\//g, 'href="../');
+// site bar on every page (synced into index.html by the build too): pre = path to the site root, on = current page
 const bar = (pre, on) =>
-  `<nav class="tmux" aria-label="Site">${[[pre || "./", "0:home"], [`${pre}projects/`, "1:work"], [`${pre}blog/`, "2:writing"]]
-    .map(([href, t], i) => `<a href="${href}"${i === on ? ' class="on"' : ""}>${t}</a>`).join("")}<span>joshua@occupy.network</span></nav>`;
+  `<nav class="tmux" aria-label="Site"><span>joshua@occupy.network</span>${[[pre || "./", "0:home"], [`${pre}projects/`, "1:work"], [`${pre}blog/`, "2:writing"]]
+    .map(([href, t], i) => `<a href="${href}"${i === on ? ' class="on"' : ""}>${t}</a>`).join("")}</nav>`;
 // the ticker that runs across the top of the page
-const ticker = (cls, words) => `<div class="marquee${cls}" aria-hidden="true"><span>${Array(6).fill(words.map((w) => `<b>+ ${esc(w.toUpperCase())}</b>`).join("")).join("")}</span></div>`;
-// nav: false drops the "+ Joshua" link (Work and Writing)
-const page = ({ title, description = "", canonical = "", on, nav = true, statue = null }, body) => {
+const ticker = (words) => `<div class="marquee" aria-hidden="true"><span>${Array(6).fill(words.map((w) => `<b>+ ${esc(w.toUpperCase())}</b>`).join("")).join("")}</span></div>`;
+const page = ({ title, description = "", canonical = "", on, statue = null }, body) => {
   const s = typeof statue === "string" ? STATUES[statue] : statue;
   const bodyAttr = s ? ` style="--statue: url(../assets/hero/${s.file}?v=${ver(`assets/hero/${s.file}`)})"` : "";
   const credit = s ? s.credit : "Pietà — Michelangelo, 1499";
@@ -87,7 +88,7 @@ const page = ({ title, description = "", canonical = "", on, nav = true, statue 
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="darkreader-lock">
 <title>${esc(title)}</title>
 ${description ? `<meta name="description" content="${esc(description)}">\n` : ""}${canonical ? `<link rel="canonical" href="${canonical}">\n` : ""}<link rel="icon" href="../assets/favicon.png?v=2">
@@ -97,9 +98,8 @@ ${description ? `<meta name="description" content="${esc(description)}">\n` : ""
 <link rel="stylesheet" href="../assets/style.css?v=${ver("assets/style.css")}">
 </head>
 <body class="pieta"${bodyAttr}>
-${credit ? `<span class="credit">${esc(credit)}</span>\n` : ""}<div class="wrap">
-${nav ? '<nav class="top"><a href="../">+ Joshua</a></nav>\n' : ""}</div>
-<main class="wrap">
+<a class="home" href="../">+ Joshua</a>
+${credit ? `<span class="credit">${esc(credit)}</span>\n` : ""}<main class="wrap">
 ${body}
 </main>
 ${body.includes('class="label"') ? foot.replace("(01)", "(02)") : foot /* each page numbers its own boxes: the footer follows the page's (01) */}
@@ -116,6 +116,43 @@ const replaceBlock = (html, name, content) => {
   return html.replace(re, `<!-- ${name}:start -->\n    ${content}\n    <!-- ${name}:end -->`);
 };
 
+// Group consecutive text blocks in articles into .prose so localized scrims sit only behind text (never behind videos, covers, galleries, or full-page)
+const MEDIA_BLOCK = /^(?:<p>\s*<(?:video|img)\b[^>]*>(?:<\/video>)?\s*<\/p>|<div class="(?:gallery|live|books)"\b|<script\b)/i;
+const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+function wrapProse(html) {
+  const blocks = [];
+  let start = 0, depth = 0;
+  const tagRe = /<\/?([a-z][a-z0-9]*)\b[^>]*>/gi;
+  let m;
+  while ((m = tagRe.exec(html))) {
+    const raw = m[0], name = m[1].toLowerCase();
+    const close = raw[1] === "/", self = raw.endsWith("/>") || VOID.has(name);
+    if (depth === 0 && !close) {
+      const pre = html.slice(start, m.index).trim();
+      if (pre) blocks.push(pre);
+      start = m.index;
+    }
+    if (!self) depth += close ? -1 : 1;
+    if (depth <= 0) {
+      depth = 0;
+      const chunk = html.slice(start, tagRe.lastIndex).trim();
+      if (chunk) blocks.push(chunk);
+      start = tagRe.lastIndex;
+    }
+  }
+  const tail = html.slice(start).trim();
+  if (tail) blocks.push(tail);
+  const out = [];
+  let buf = [];
+  const flush = () => { if (buf.length) { out.push(`<div class="prose">\n${buf.join("\n")}\n</div>`); buf = []; } };
+  for (const b of blocks) {
+    if (MEDIA_BLOCK.test(b)) { flush(); out.push(b); }
+    else buf.push(b);
+  }
+  flush();
+  return out.join("\n");
+}
+
 // --- work ---
 const work = readMd("work", ["title", "summary", "poster", "loop"]).sort((a, b) => (a.order || 99) - (b.order || 99));
 rmSync("projects", { recursive: true, force: true });
@@ -123,7 +160,7 @@ mkdirSync("projects");
 for (const w of work) {
   writeFileSync(
     `projects/${w.slug}.html`,
-    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1, statue: "work" }, `${ticker(" lime", ["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p>\n${w.html}</article>`),
+    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1, statue: "work" }, `${ticker(["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<header class="head"><h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p></header>\n${wrapProse(w.html)}</article>`),
   );
 }
 // Work page: one row per project, the same preview + text layout as the intro hero, staggered across the screen
@@ -143,8 +180,8 @@ const cards = `<div class="projects">\n${work
 writeFileSync(
   "projects/index.html",
   page(
-    { title: "Work — Joshua", on: 1, nav: false, statue: "work" },
-    `<section id="work">\n${ticker(" lime", ["Work", ...work.map((w) => w.title)])}\n<h2 class="label"><span>(01)</span><span>Work</span></h2>\n${cards}\n<p class="prompt idle" aria-hidden="true">~/work $ <span class="cur"></span></p>\n</section>`,
+    { title: "Work — Joshua", on: 1, statue: "work" },
+    `<section id="work">\n${ticker(["Work", ...work.map((w) => w.title)])}\n<h2 class="label"><span>(01)</span><span>Work</span></h2>\n${cards}\n<p class="prompt idle" aria-hidden="true">~/work $ <span class="cur"></span></p>\n</section>`,
   ),
 );
 
@@ -171,7 +208,7 @@ for (const p of posts) {
       : "";
   writeFileSync(
     `blog/${p.slug}.html`,
-    page({ title: p.title, canonical: p.link || p.x, on: 2, statue: "writing" }, `${ticker("", ["Writing", p.title, "Christ is King"])}\n<article>\n<h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p>\n${p.html}\n${viaSubstack}</article>`),
+    page({ title: p.title, canonical: p.link || p.x, on: 2, statue: "writing" }, `${ticker(["Writing", p.title, "Christ is King"])}\n<article>\n<header class="head"><h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p></header>\n${wrapProse(`${p.html}\n${viaSubstack}`)}</article>`),
   );
 }
 
@@ -187,13 +224,14 @@ const list = (items, prefix, withExcerpt = false) =>
 writeFileSync(
   "blog/index.html",
   page(
-    { title: "Writing — Joshua", on: 2, nav: false, statue: "writing" },
-    `<section id="writing">\n${ticker("", ["Writing", "Theology", "AI", "Video games"])}\n<h2 class="label"><span>(01)</span><span>Writing</span></h2>\n<p class="prompt" aria-hidden="true">~/writing $ ls -t</p>\n${list(posts, "", true)}\n<p class="more"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</section>`,
+    { title: "Writing — Joshua", on: 2, statue: "writing" },
+    `<section id="writing">\n${ticker(["Writing", "Theology", "AI", "Video games"])}\n<h2 class="label"><span>(01)</span><span>Writing</span></h2>\n<p class="prompt" aria-hidden="true">~/writing $ ls -t</p>\n${list(posts, "", true)}\n<p class="more"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</section>`,
   ),
 );
 
 let home = readFileSync("index.html", "utf8");
 home = home.replace(/assets\/(style\.css|previews\.js)(\?v=\w+)?"/g, (m, f) => `assets/${f}?v=${ver(`assets/${f}`)}"`);
+home = home.replace(/<nav class="tmux"[\s\S]*?<\/nav>/, bar("", 0));
 // intro hero, left: the featured project, linking on to Work
 const star = work.find((w) => w.slug === FEATURED);
 home = replaceBlock(home, "spot", star

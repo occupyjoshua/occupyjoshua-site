@@ -10,7 +10,7 @@ The build stamps `assets/style.css` and `assets/previews.js` links with `?v=<con
   - `index.html` — Home: headline, masthead, featured project and pinned post, footer. Hand-edited, except
     the blocks between `<!-- spot:start/end -->` (featured project, `FEATURED` in `build.js`) and
     `<!-- pinned:start/end -->` (first pinned post), which the build writes. Its footer (a Marathon-style hairline grid: Elsewhere and site links, quote, name, legal line) is copied onto every
-    other page, and its site bar is a hand-kept copy of the one `build.js` writes.
+    other page, and its site bar is synced from `bar()` in `build.js`.
   - `projects/index.html` — Work: one row per project. Generated.
   - `blog/index.html` — Writing: every post with an excerpt. Generated.
 - `work/*.md` — one per project. Frontmatter: `title`, `summary`, `poster`, `loop` (files in
