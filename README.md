@@ -34,13 +34,14 @@ The build stamps `assets/style.css` and `assets/previews.js` links with `?v=<con
   Droplet `~/Projects/droplet/build/trailer/droplet_trailer_16x9.mp4`;
   Contrition `~/Projects/Contrition/docs/review/art_woodcut960s_*` (woodcut trial, 2026-11-10);
   Bible ASCII `bible/<book>/poster.jpg` (thumbs + card loop).
-- Home, Work and Writing (`body.pieta`): the X banner look. The duotone Pietà, cut out of its wall
-  (`assets/hero/pieta-statue.webp`), stands vivid on the right of a calm dark-violet wall, and all text sits in one
-  column on the left. The statue stands in the same place at the top of every page and scrolls with it; the profile
-  picture is on Home only. On phones the column takes the width
-  and the statue dims behind it. Post and project pages use it too, the article in the column. Wall, dot screen and dimming are CSS; statue and
-  grain (`assets/hero/grain.png`) are copied from `~/Projects/occupy-banner/out/site/`, which that project's
-  `make.sh` writes.
+- Home, Work and Writing (`body.pieta`): the X banner look. Each section has its own duotone statue cut out
+  with a Pietà onyx-vein smoke aura (`assets/hero/pieta-statue.webp` on Home, `good-shepherd-statue.webp` on
+  Work and project pages, `st-paul-statue.webp` on Writing and post pages — set via `--statue` in `build.js`),
+  standing vivid on the right of a calm dark-violet wall with all text in one column on the left. The statue
+  stands in the same place at the top of every page and scrolls with it; the profile picture is on Home only.
+  On phones the column takes the width and the statue dims behind it. Post and project pages use it too, the
+  article in the column. Wall, dot screen and dimming are CSS; statues and grain (`assets/hero/grain.png`) are
+  copied from `~/Projects/occupy-banner/out/site/` (`make.sh` for Pietà, `process-still.sh` for Nano Banana stills).
 - `assets/bust.webp` — cropped from `~/Pictures/Occupy Profile Picture.png`.
 
 Hosting: live at https://joshua.occupy.network since 2026-11. GitHub Pages serves the root of `main` in the

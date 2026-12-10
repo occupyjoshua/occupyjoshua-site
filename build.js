@@ -13,6 +13,11 @@ import { createHash } from "node:crypto";
 const SUBSTACK = "https://occupyjoshua.substack.com";
 const FEATURED = "contrition"; // work slug shown in the intro hero
 const PINNED = ["pride"]; // post slugs shown first, in this order
+// Per-section background statues in assets/hero/ (Home keeps Pietà via CSS default in style.css)
+const STATUES = {
+  work: { file: "good-shepherd-statue.webp", credit: "The Good Shepherd" },
+  writing: { file: "st-paul-statue.webp", credit: "Apostle Paul" },
+};
 
 // ?v=<content hash> on assets, so browsers fetch a fresh copy whenever the file changes
 const ver = (f) => createHash("md5").update(readFileSync(f)).digest("hex").slice(0, 8);
@@ -74,7 +79,11 @@ const bar = (pre, on) =>
 // the ticker that runs across the top of the page
 const ticker = (cls, words) => `<div class="marquee${cls}" aria-hidden="true"><span>${Array(6).fill(words.map((w) => `<b>+ ${esc(w.toUpperCase())}</b>`).join("")).join("")}</span></div>`;
 // nav: false drops the "+ Joshua" link (Work and Writing)
-const page = ({ title, description = "", canonical = "", on, nav = true }, body) => `<!doctype html>
+const page = ({ title, description = "", canonical = "", on, nav = true, statue = null }, body) => {
+  const s = typeof statue === "string" ? STATUES[statue] : statue;
+  const bodyAttr = s ? ` style="--statue: url(../assets/hero/${s.file}?v=${ver(`assets/hero/${s.file}`)})"` : "";
+  const credit = s ? s.credit : "Pietà — Michelangelo, 1499";
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -87,9 +96,8 @@ ${description ? `<meta name="description" content="${esc(description)}">\n` : ""
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css?v=${ver("assets/style.css")}">
 </head>
-<body class="pieta">
-<span class="credit">Pietà — Michelangelo, 1499</span>
-<div class="wrap">
+<body class="pieta"${bodyAttr}>
+${credit ? `<span class="credit">${esc(credit)}</span>\n` : ""}<div class="wrap">
 ${nav ? '<nav class="top"><a href="../">+ Joshua</a></nav>\n' : ""}</div>
 <main class="wrap">
 ${body}
@@ -100,6 +108,7 @@ ${bar("../", on)}
 </body>
 </html>
 `;
+};
 
 const replaceBlock = (html, name, content) => {
   const re = new RegExp(`<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->`);
@@ -114,7 +123,7 @@ mkdirSync("projects");
 for (const w of work) {
   writeFileSync(
     `projects/${w.slug}.html`,
-    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1 }, `${ticker(" lime", ["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p>\n${w.html}</article>`),
+    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1, statue: "work" }, `${ticker(" lime", ["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p>\n${w.html}</article>`),
   );
 }
 // Work page: one row per project, the same preview + text layout as the intro hero, staggered across the screen
@@ -134,7 +143,7 @@ const cards = `<div class="projects">\n${work
 writeFileSync(
   "projects/index.html",
   page(
-    { title: "Work — Joshua", on: 1, nav: false },
+    { title: "Work — Joshua", on: 1, nav: false, statue: "work" },
     `<section id="work">\n${ticker(" lime", ["Work", ...work.map((w) => w.title)])}\n<h2 class="label"><span>(01)</span><span>Work</span></h2>\n${cards}\n<p class="prompt idle" aria-hidden="true">~/work $ <span class="cur"></span></p>\n</section>`,
   ),
 );
@@ -162,7 +171,7 @@ for (const p of posts) {
       : "";
   writeFileSync(
     `blog/${p.slug}.html`,
-    page({ title: p.title, canonical: p.link || p.x, on: 2 }, `${ticker("", ["Writing", p.title, "Christ is King"])}\n<article>\n<h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p>\n${p.html}\n${viaSubstack}</article>`),
+    page({ title: p.title, canonical: p.link || p.x, on: 2, statue: "writing" }, `${ticker("", ["Writing", p.title, "Christ is King"])}\n<article>\n<h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p>\n${p.html}\n${viaSubstack}</article>`),
   );
 }
 
@@ -178,7 +187,7 @@ const list = (items, prefix, withExcerpt = false) =>
 writeFileSync(
   "blog/index.html",
   page(
-    { title: "Writing — Joshua", on: 2, nav: false },
+    { title: "Writing — Joshua", on: 2, nav: false, statue: "writing" },
     `<section id="writing">\n${ticker("", ["Writing", "Theology", "AI", "Video games"])}\n<h2 class="label"><span>(01)</span><span>Writing</span></h2>\n<p class="prompt" aria-hidden="true">~/writing $ ls -t</p>\n${list(posts, "", true)}\n<p class="more"><a href="${SUBSTACK}/subscribe">Subscribe on Substack</a></p>\n</section>`,
   ),
 );

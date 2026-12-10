@@ -3,7 +3,7 @@
   --violet: #3e01fe;
   --ink: #050505;
   --paper: #f2f2ea;
-  --muted: #8b8b85;
+  --muted: #a3a39c;   /* 4.5:1 or better even over the violet wall behind the lists */
   --line: #262626;
   --pixel: "Press Start 2P", monospace;
   --body: "Space Grotesk", system-ui, sans-serif;
@@ -55,15 +55,23 @@ body.pieta {
   --gut: clamp(18px, 4vw, 64px);   /* left margin of the text column */
   --col: max(42vw, 520px);         /* text column width */
   --pieta-w: min(56vw, 1150px);    /* statue width */
+  --statue: url(hero/pieta-statue.webp);
 }
 body.pieta::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: url(hero/grain.png),
     radial-gradient(circle, rgb(255 255 255 / .16) 1.1px, transparent 1.6px) 0 0 / 6px 6px,
-    linear-gradient(transparent calc(100% - 520px), var(--ink) calc(100% - 240px)), /* statue fades out before the footer on short pages (Work); dots stay on top */
-    url(hero/pieta-statue.webp) right 24px / var(--pieta-w) auto no-repeat,
+    linear-gradient(
+      rgb(5 5 5 / 0) calc(100% - 620px),
+      rgb(5 5 5 / .08) calc(100% - 510px),
+      rgb(5 5 5 / .26) calc(100% - 390px),
+      rgb(5 5 5 / .58) calc(100% - 270px),
+      rgb(5 5 5 / .88) calc(100% - 175px),
+      var(--ink) calc(100% - 100px)
+    ), /* eased scrim so the statue melts smoothly into the footer on short pages (Work) */
+    var(--statue) right 24px / var(--pieta-w) auto no-repeat,
     radial-gradient(70vw 60vh at 20% 0, rgb(62 1 254 / .35), transparent), /* soft light from above, like the banner's light shaft */
-    linear-gradient(#14004a, #0e0033 600px, var(--ink) calc(100% - 400px));
+    linear-gradient(#14004a 0%, #10003d 32%, #0b0029 58%, #070016 78%, var(--ink) 94%);
   background-blend-mode: overlay, screen, normal, normal, normal, normal;
 }
 body.pieta .tmux { background: rgb(5 5 5 / .55); backdrop-filter: blur(8px); } /* the page shows through the bar */
@@ -152,7 +160,7 @@ body { padding-bottom: 31px; } /* the footer ends clear of the bar */
 .tmux a:hover { color: var(--lime); }
 .tmux a.on { background: var(--violet); color: var(--lime); }
 .tmux a.on::after { content: "*"; }
-.tmux span { margin-left: auto; padding: 9px 18px; color: #4a4a46; }
+.tmux span { margin-left: auto; padding: 9px 18px; color: var(--muted); }
 /* intro: masthead on the left half, the pinned post on the right, split on the footer's middle line */
 .intro-row { display: block; }
 .intro-row .masthead { align-items: center; }
@@ -192,7 +200,7 @@ body { padding-bottom: 31px; } /* the footer ends clear of the bar */
 /* quiet terminal flourishes for the empty space: dot matrix, shell prompts, tmux bar */
 body { background-image: radial-gradient(#161616 1px, transparent 1.5px); background-size: 24px 24px; }
 .posts, .more { background: var(--ink); }
-.prompt { font: 12px/1.6 ui-monospace, "DejaVu Sans Mono", monospace; color: #4a4a46; margin: 0; padding: 18px; }
+.prompt { font: 12px/1.6 ui-monospace, "DejaVu Sans Mono", monospace; color: var(--muted); margin: 0; padding: 18px; }
 main #writing > .prompt { padding: 16px 0 0; color: var(--muted); } /* the command on its own line, on the list's left edge: the posts below read as its output */
 .cur { display: inline-block; width: .6em; height: 1.1em; vertical-align: text-bottom; background: var(--lime); opacity: .6; animation: blink 1.2s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
