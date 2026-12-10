@@ -290,7 +290,6 @@ a.card:hover { border-color: var(--lime); transform: translateY(-2px); }
 .foot .list a { text-decoration: none; color: var(--muted); }
 .foot .list a::before { content: "[\2197]"; margin-right: 10px; color: var(--muted); }
 .foot .list a:hover { color: var(--lime); }
-.foot .site a { color: var(--lime); }
 .foot .site a::before { content: "[\2192]"; }
 .foot .site a:hover { color: var(--paper); } /* same as the CTA links */
 .foot .quote { color: var(--lime); }
