@@ -42,7 +42,7 @@ img { max-width: 100%; display: block; }
 .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
 
 /* Home, Work and Writing (body.pieta): the X banner look. The duotone Pietà, cut out of its wall
-   (hero/pieta-statue.webp, 2000x2085, from ~/Projects/occupy-banner make.sh), stands vivid on the right of a calm
+   (hero/pieta-statue.webp, 2000x2085, from ~/Projects/occupy/occupy-banner make.sh), stands vivid on the right of a calm
    dark-violet wall; all text sits in one column on the left, on the wall, so none of it needs a backdrop. The statue
    stands at the same place at the top of every page and scrolls with it. The wall darkens to black
    by the footer. Dot screen and grain over all. Phones: the column takes the width and the statue dims behind it. */

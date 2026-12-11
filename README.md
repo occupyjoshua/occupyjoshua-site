@@ -31,7 +31,7 @@ The build stamps `assets/style.css` and `assets/previews.js` links with `?v=<con
   the Bible ASCII page. Refresh with `npm run sync:bible` after changing ~/Projects/bible-ascii.
 - `projects/`, `blog/` — generated; don't edit.
 - `assets/media/` — preview clips and stills, cut with ffmpeg from:
-  Droplet `~/Projects/droplet/build/trailer/droplet_trailer_16x9.mp4`;
+  Droplet `~/Projects/Godot/droplet/build/trailer/droplet_trailer_16x9.mp4`;
   Contrition `~/Projects/Contrition/docs/review/art_woodcut960s_*` (woodcut trial, 2026-11-10);
   Bible ASCII `bible/<book>/poster.jpg` (thumbs + card loop).
 - Home, Work and Writing (`body.pieta`): the X banner look. Each section has its own duotone statue cut out
@@ -41,7 +41,7 @@ The build stamps `assets/style.css` and `assets/previews.js` links with `?v=<con
   stands in the same place at the top of every page and scrolls with it; the profile picture is on Home only.
   On phones the column takes the width and the statue dims behind it. Post and project pages use it too, the
   article in the column. Wall, dot screen and dimming are CSS; statues and grain (`assets/hero/grain.png`) are
-  copied from `~/Projects/occupy-banner/out/site/` (`make.sh` for Pietà, `process-still.sh` for Nano Banana stills).
+  copied from `~/Projects/occupy/occupy-banner/out/site/` (`make.sh` for Pietà, `process-still.sh` for Nano Banana stills).
 - `assets/bust.webp` — cropped from `~/Pictures/Occupy Profile Picture.png`.
 
 Hosting: live at https://joshua.occupy.network since 2026-11. GitHub Pages serves the root of `main` in the
