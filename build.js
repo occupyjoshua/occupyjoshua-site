@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 const SUBSTACK = "https://occupyjoshua.substack.com";
 const FEATURED = "contrition"; // work slug shown in the intro hero
 const PINNED = ["pride"]; // post slugs shown first, in this order
+const STATUS = "NOW: JAN 2027 - AI GAME JAM BUILD (JAN 1-28) & WEEKLY LIVE DEV WORKSHOPS"; // medium-term focus shown in the Home marquee
 // Per-section background statues in assets/hero/ (Home keeps Pietà via CSS default in style.css)
 const STATUES = {
   work: { file: "good-shepherd-statue.webp", credit: "The Good Shepherd" },
@@ -78,8 +79,18 @@ const foot = readFileSync("index.html", "utf8").match(/<footer class="foot">[\s\
 const bar = (pre, on) =>
   `<nav class="tmux" aria-label="Site"><span>joshua@occupy.network</span>${[[pre || "./", "0:home"], [`${pre}projects/`, "1:work"], [`${pre}blog/`, "2:writing"]]
     .map(([href, t], i) => `<a href="${href}"${i === on ? ' class="on"' : ""}>${t}</a>`).join("")}</nav>`;
-// the ticker that runs across the top of the page
-const ticker = (words) => `<div class="marquee" aria-hidden="true"><span>${Array(6).fill(words.map((w) => `<b>+ ${esc(w.toUpperCase())}</b>`).join("")).join("")}</span></div>`;
+// the ticker that runs across the top of the page (repeat must be even so -50% loops seamlessly)
+const pauseBtn = `<button class="marquee-toggle" type="button" aria-pressed="false" aria-label="Pause scrolling banner" title="Pause scrolling banner">[||]</button>`;
+const ticker = (words, { label = "", repeat = 6, dur = "" } = {}) => {
+  const chunk = words
+    .map((w) => (typeof w === "string" ? `<b>+ ${esc(w.toUpperCase())}</b>` : `<b class="${w.cls}">+ ${esc(w.text.toUpperCase())}</b>`))
+    .join("");
+  const track = `<span class="track" aria-hidden="true">${Array(repeat).fill(chunk).join("")}</span>`;
+  const style = dur ? ` style="--marquee-dur:${dur}"` : "";
+  return label
+    ? `<div class="marquee" role="region" aria-label="${esc(label)}"${style}><span class="sr-only">${esc(label)}</span>${track}${pauseBtn}</div>`
+    : `<div class="marquee"${style}>${track}${pauseBtn}</div>`;
+};
 const page = ({ title, description = "", canonical = "", on, statue = null }, body) => {
   const s = typeof statue === "string" ? STATUES[statue] : statue;
   const bodyAttr = s ? ` style="--statue: url(../assets/hero/${s.file}?v=${ver(`assets/hero/${s.file}`)})"` : "";
@@ -158,9 +169,10 @@ const work = readMd("work", ["title", "summary", "poster", "loop"]).sort((a, b) 
 rmSync("projects", { recursive: true, force: true });
 mkdirSync("projects");
 for (const w of work) {
+  const workHtml = w.html.replace(/\.\.\/assets\/(bible-embed\.js)(\?v=\w+)?"/g, (_, f) => `../assets/${f}?v=${ver(`assets/${f}`)}"`);
   writeFileSync(
     `projects/${w.slug}.html`,
-    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1, statue: "work" }, `${ticker(["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<header class="head"><h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p></header>\n${wrapProse(w.html)}</article>`),
+    page({ title: `${w.title} — Joshua`, description: w.summary, on: 1, statue: "work" }, `${ticker(["Work", w.title, "Soli Deo Gloria"])}\n<article class="project">\n<header class="head"><h1>${esc(w.title)}</h1>\n<p class="date">${esc(w.tag || "")}</p></header>\n${wrapProse(workHtml)}</article>`),
   );
 }
 // Work page: one row per project, the same preview + text layout as the intro hero, staggered across the screen
@@ -208,7 +220,7 @@ for (const p of posts) {
       : "";
   writeFileSync(
     `blog/${p.slug}.html`,
-    page({ title: p.title, canonical: p.link || p.x, on: 2, statue: "writing" }, `${ticker(["Writing", p.title, "Christ is King"])}\n<article>\n<header class="head"><h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p></header>\n${wrapProse(`${p.html}\n${viaSubstack}`)}</article>`),
+    page({ title: p.title, description: p.summary || "", canonical: p.link || p.x, on: 2, statue: "writing" }, `${ticker(["Writing", p.title, "Christ is King"])}\n<article>\n<header class="head"><h1>${esc(p.title)}</h1>\n<p class="date">${fmt(p.date)}</p></header>\n${wrapProse(`${p.html}\n${viaSubstack}`)}</article>`),
   );
 }
 
@@ -219,7 +231,7 @@ const excerpt = (html, n = 160) => {
 };
 const list = (items, prefix, withExcerpt = false) =>
   items.length
-    ? `<ul class="posts">\n${items.map((p) => `  <li><time datetime="${p.date}">${fmt(p.date)}</time><a href="${prefix}${p.slug}.html">${esc(p.title)}</a>${PINNED.includes(p.slug) ? ' <span class="pinned">Pinned</span>' : ""}${withExcerpt ? `<p class="excerpt">${excerpt(p.html)}</p>` : ""}</li>`).join("\n")}\n</ul>`
+    ? `<ul class="posts">\n${items.map((p) => `  <li><time datetime="${p.date}">${fmt(p.date)}</time><a href="${prefix}${p.slug}.html">${esc(p.title)}</a>${PINNED.includes(p.slug) ? ' <span class="pinned">Pinned</span>' : ""}${withExcerpt ? `<p class="excerpt">${p.summary ? esc(p.summary) : excerpt(p.html)}</p>` : ""}</li>`).join("\n")}\n</ul>`
     : `<p class="handle">Nothing yet.</p>`;
 writeFileSync(
   "blog/index.html",
@@ -232,6 +244,11 @@ writeFileSync(
 let home = readFileSync("index.html", "utf8");
 home = home.replace(/assets\/(style\.css|previews\.js)(\?v=\w+)?"/g, (m, f) => `assets/${f}?v=${ver(`assets/${f}`)}"`);
 home = home.replace(/<nav class="tmux"[\s\S]*?<\/nav>/, bar("", 0));
+home = replaceBlock(
+  home,
+  "marquee",
+  ticker([{ text: STATUS, cls: "status" }, "Christ is King", "Soli Deo Gloria"], { label: STATUS, repeat: 8, dur: "120s" }),
+);
 // intro hero, left: the featured project, linking on to Work
 const star = work.find((w) => w.slug === FEATURED);
 home = replaceBlock(home, "spot", star
@@ -252,7 +269,7 @@ home = replaceBlock(home, "pinned", lead
       <div class="feature">
         <div class="chips"><span class="pinned">Pinned</span><time datetime="${lead.date}">${fmt(lead.date)}</time></div>
         <h3><a href="blog/${lead.slug}.html">${esc(lead.title)}</a></h3>
-        <p>${excerpt(lead.html, 400)}</p>
+        <p>${lead.summary ? esc(lead.summary) : excerpt(lead.html, 400)}</p>
         <p class="go"><a class="read" href="blog/${lead.slug}.html">Read</a>${lead.link ? `<a class="read" href="${esc(lead.link)}">On Substack</a>` : ""}<a class="read" href="blog/">All writing</a></p>
       </div>
     </div>`

@@ -24,6 +24,7 @@ img { max-width: 100%; display: block; }
 
 /* marquee bar, as on the X header */
 .marquee {
+  position: relative;
   background: var(--violet);
   color: var(--lime);
   font: 9px/1 var(--pixel);
@@ -31,12 +32,24 @@ img { max-width: 100%; display: block; }
   white-space: nowrap;
   padding: 7px 0;
 }
-.marquee span { display: inline-block; animation: scroll 60s linear infinite; }
+.marquee .track { display: inline-block; animation: scroll var(--marquee-dur, 60s) linear infinite; }
 .marquee b { font-weight: normal; padding: 0 2.5em; }
+.marquee b.status { color: var(--paper); }
+.marquee-toggle {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 0 10px;
+  background: #12003f; color: var(--lime);
+  border: 0; border-left: 1px solid rgb(193 253 5 / .28);
+  font: 9px/1 var(--pixel); cursor: pointer;
+}
+.marquee-toggle:hover, .marquee-toggle:focus-visible { background: var(--lime); color: var(--ink); outline: none; }
+html.marquee-paused .marquee .track { animation-play-state: paused; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* content is two identical halves, so -50% loops seamlessly */
 @keyframes scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
-  .marquee span { animation: none; }
+  .marquee .track { animation: none; }
+  .marquee-toggle { display: none; }
 }
 
 .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
@@ -57,7 +70,7 @@ body.pieta {
 body.pieta::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: url(hero/grain.png),
-    radial-gradient(circle, rgb(255 255 255 / .16) 1.1px, transparent 1.6px) 0 0 / 6px 6px,
+    radial-gradient(circle, rgb(255 255 255 / .07) 1.1px, transparent 1.6px) 0 0 / 6px 6px,
     linear-gradient(
       rgb(5 5 5 / 0) calc(100% - 620px),
       rgb(5 5 5 / .08) calc(100% - 510px),
@@ -226,7 +239,15 @@ main #writing > .prompt { padding: 16px 0 0; color: var(--muted); } /* the comma
 .masthead .bust img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .masthead > div:last-child { padding: clamp(16px, 3.5vh, 32px) 32px; align-self: center; max-width: 720px; }
 .masthead h2 { font: clamp(24px, 4vw, 40px)/1.2 var(--pixel); color: var(--lime); margin: 0; }
-.masthead .bio { margin: 20px 0 8px; }
+.masthead .bio { margin: 16px 0 0; }
+.masthead .socials {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  list-style: none; padding: 0; margin: 12px 0 0;
+  font: 500 13px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase;
+}
+.masthead .socials a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.masthead .socials a::before { content: "[\2197]"; margin-right: 7px; color: var(--muted); }
+.masthead .socials a:hover { color: var(--lime); }
 .more { margin: 16px 0 0; font: 500 13px/1.5 var(--body); letter-spacing: .08em; text-transform: uppercase; }
 .more a { text-decoration: none; }
 .more a::before { content: "[\2192]"; margin-right: 10px; color: var(--muted); }
@@ -353,11 +374,14 @@ article figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
 .live iframe { width: 100%; height: 100%; border: 0; display: block; }
 .live-cover {
   position: absolute; inset: 0; width: 100%;
-  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px;
+  display: flex; align-items: flex-end; justify-content: center; padding: 16px 20px;
   background: transparent; border: 0; cursor: pointer;
   color: var(--lime); font: 9px/1.6 var(--pixel); text-shadow: 0 0 6px #000, 0 0 2px #000;
 }
-.live.active .live-cover { display: none; }
+@media (max-width: 720px) {
+  .live-cover { padding-bottom: 44px; }
+}
+.live.active .live-cover, .live.fallback .live-cover { display: none; }
 .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 0 0 40px; }
 .book {
   text-align: left; padding: 0 0 10px; background: rgb(5 5 5 / .78); backdrop-filter: blur(6px); color: var(--paper);
@@ -379,6 +403,8 @@ article figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
 
 /* short desktop windows (under ~760px tall): shorter blurbs so each section still fits one screen */
 @media (min-width: 721px) and (max-height: 760px) {
+  .masthead .bust { margin-block: 12px; }
+  .masthead > div:last-child { padding-block: 12px; }
   .spots .feature p:not(.go) { -webkit-line-clamp: 3; line-clamp: 3; height: 4.8em; }
   .projects .feature p:not(.go) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   main #writing .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }

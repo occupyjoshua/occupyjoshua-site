@@ -4,6 +4,24 @@ const live = document.getElementById("live");
 const frame = live.querySelector("iframe");
 const cover = live.querySelector(".live-cover");
 
+// Hide the zoom/drag cover when WebGL2 is unavailable or the iframe falls back to a static still
+const hasWebGL2 = !!document.createElement("canvas").getContext("webgl2");
+if (!hasWebGL2) live.classList.add("fallback");
+
+function syncFallback() {
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    const isFallback = !hasWebGL2 || !!doc.querySelector(".poster");
+    live.classList.toggle("fallback", isFallback);
+    if (!isFallback) {
+      doc.querySelector("canvas")?.addEventListener("webglcontextlost", () => live.classList.add("fallback"), { once: true });
+    }
+  } catch {}
+}
+frame.addEventListener("load", syncFallback);
+syncFallback();
+
 cover.addEventListener("click", () => {
   live.classList.add("active");
   frame.focus();

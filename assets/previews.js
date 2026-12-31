@@ -42,3 +42,23 @@ if (!reduce) {
   const io = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? start(e.target) : stop(e.target))), { threshold: 0.5 });
   spots.forEach((p) => io.observe(p));
 }
+
+// On-demand marquee pause toggle, persisted across pages
+const marqueeToggle = document.querySelector(".marquee-toggle");
+if (marqueeToggle) {
+  const setPaused = (paused) => {
+    document.documentElement.classList.toggle("marquee-paused", paused);
+    marqueeToggle.setAttribute("aria-pressed", String(paused));
+    marqueeToggle.setAttribute("aria-label", paused ? "Resume scrolling banner" : "Pause scrolling banner");
+    marqueeToggle.title = paused ? "Resume scrolling banner" : "Pause scrolling banner";
+    marqueeToggle.textContent = paused ? "[>]" : "[||]";
+  };
+  let saved = false;
+  try { saved = localStorage.getItem("marqueePaused") === "1"; } catch {}
+  if (saved) setPaused(true);
+  marqueeToggle.addEventListener("click", () => {
+    const next = !document.documentElement.classList.contains("marquee-paused");
+    setPaused(next);
+    try { localStorage.setItem("marqueePaused", next ? "1" : "0"); } catch {}
+  });
+}

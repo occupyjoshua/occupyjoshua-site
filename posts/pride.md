@@ -2,6 +2,7 @@
 title: Pride
 date: 2026-11-15
 x: https://x.com/occupyjoshua/status/2122220012895355164
+summary: The Lord kept closing doors after I moved to LA. My pride was invisible, masked by hard work, discipline, and godly ambition—until Deuteronomy 8 exposed my entitlement in the wilderness.
 ---
 
 ![Pride: the desert mountains in the lime and violet duotone](../assets/media/pride-cover.jpg)
